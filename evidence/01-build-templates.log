@@ -1,0 +1,9 @@
+﻿# 命令: python scripts/build_xlsx.py
+# 时间: 2026-12-13 10:33:03
+# 退出码: 0
+# 说明: 由 spec/feedback_spec.json 生成 xlsx 模板与两个 CSV
+
+[OK] templates/feedback-register.xlsx  43382 bytes
+[OK] templates/feedback-register.csv   18 列 x 0 行数据（表头模板）
+[OK] examples/sample-feedback.csv      13 列 x 5 行
+     字段 13 个 / 状态 8 个 / 示例 5 条

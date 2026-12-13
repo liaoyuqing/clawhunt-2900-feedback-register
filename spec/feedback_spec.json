@@ -1,0 +1,431 @@
+{
+  "version": "1.0",
+  "title": "试运行反馈表字段与回收流程规格",
+  "purpose": "试运行期间员工与种子会员提交反馈、反馈专员统一回收处理的最小可用规格，可直接用于登记表导入与状态流转校验。",
+  "channels": [
+    {
+      "key": "miniapp",
+      "name": "小程序「意见反馈」入口",
+      "owner": "会员",
+      "note": "会员端首页与我的页面各一处入口，提交后自动带页面路径"
+    },
+    {
+      "key": "workbench",
+      "name": "工作台右下角反馈按钮",
+      "owner": "员工",
+      "note": "全局悬浮按钮，任意页面可唤起，自动带当前菜单路径"
+    },
+    {
+      "key": "manual",
+      "name": "试运行群内收集后由反馈专员代录",
+      "owner": "员工 / 会员",
+      "note": "群内 @ 反馈专员或私聊，专员按原始描述代录并注明「代录」"
+    }
+  ],
+  "merge_rule": "三个渠道统一汇入同一张反馈登记表，按「反馈编号」唯一，不做渠道分表；代录来源在所属模块后以「（代录）」标记于流程备注列。",
+  "attachments": {
+    "max_count": 5,
+    "max_size_mb": 20,
+    "extensions": [
+      "png",
+      "jpg",
+      "jpeg",
+      "gif",
+      "mp4",
+      "mov"
+    ],
+    "naming": "反馈编号_序号.扩展名，例如 FB-20261201-0001_01.png"
+  },
+  "sla": {
+    "first_review_workdays": 1,
+    "supplement_workdays": 3,
+    "confirm_workdays": 3,
+    "reopen_workdays": 7,
+    "workday_definition": "工作日指周一至周五 09:00–18:00，法定节假日顺延；以提交时间起算，超过 18:00 提交的从次一工作日起算。"
+  },
+  "fields": [
+    {
+      "no": 1,
+      "name": "反馈编号",
+      "key": "feedback_no",
+      "required": "必填（系统自动）",
+      "required_flag": "system",
+      "type": "字符串（唯一）",
+      "range": "FB-YYYYMMDD-NNNN",
+      "rule": "提交成功后由系统生成，8 位日期 + 4 位当日流水；全表唯一；生成后不可修改；批量导入历史数据时由导入脚本按日期回填",
+      "message": "编号格式不符或重复：导入被拒绝，请保留原编号并联系反馈专员",
+      "example": "FB-20261201-0001"
+    },
+    {
+      "no": 2,
+      "name": "提交人角色",
+      "key": "submitter_role",
+      "required": "必填",
+      "required_flag": "required",
+      "type": "枚举",
+      "range": "员工 / 会员",
+      "rule": "单选，仅两个枚举值；代录时按实际提交人身份选择，不得把会员反馈记成员工；只记角色，不记姓名",
+      "message": "角色不在枚举范围：请重新选择「员工」或「会员」",
+      "example": "会员"
+    },
+    {
+      "no": 3,
+      "name": "所属模块",
+      "key": "module",
+      "required": "必填",
+      "required_flag": "required",
+      "type": "枚举",
+      "range": "会员CRM / 知识库与SOP / 资源对接 / 业务员工作台 / 小程序 / 官网 / 驾驶舱 / AI工具 / 其他",
+      "rule": "单选，仅 9 个枚举值；跨模块问题按主要影响模块选择，其他受影响模块写在问题描述里",
+      "message": "模块不在枚举范围：请从 9 个模块中选择一个",
+      "example": "小程序"
+    },
+    {
+      "no": 4,
+      "name": "反馈类型",
+      "key": "feedback_type",
+      "required": "必填",
+      "required_flag": "required",
+      "type": "枚举",
+      "range": "缺陷 / 体验问题 / 需求建议 / 数据问题 / 咨询",
+      "rule": "单选；同时符合多类时按「缺陷 > 数据问题 > 体验问题 > 需求建议 > 咨询」取第一顺位；「咨询」只用于询问用法与规则，不承载缺陷",
+      "message": "类型不在枚举范围：请从 5 类中选择一个",
+      "example": "缺陷"
+    },
+    {
+      "no": 5,
+      "name": "页面路径或功能位置",
+      "key": "location",
+      "required": "必填",
+      "required_flag": "required",
+      "type": "字符串",
+      "range": "2–200 字符",
+      "rule": "去首尾空白后 2–200 字符；建议「模块 > 页面 > 功能点」三级写法；不接受「系统」「全部」「其他地方」等无定位信息的值；小程序可写页面路径，工作台写菜单路径",
+      "message": "请填写到具体页面或按钮，例如「小程序 > 会员中心 > 我的预约 > 取消预约」",
+      "example": "小程序 > 会员中心 > 我的预约 > 取消预约"
+    },
+    {
+      "no": 6,
+      "name": "问题描述",
+      "key": "description",
+      "required": "必填",
+      "required_flag": "required",
+      "type": "长文本",
+      "range": "10–2000 字符",
+      "rule": "去空白后不少于 10 字符、不超过 2000 字符；须包含「做了什么 / 看到什么 / 期望什么」中至少两项；只有截图没有文字描述视为不通过",
+      "message": "问题描述至少 10 个字，请补充操作时间、页面和现象",
+      "example": "点击「取消预约」后按钮一直转圈，返回列表预约仍显示「待使用」。"
+    },
+    {
+      "no": 7,
+      "name": "复现步骤",
+      "key": "reproduce_steps",
+      "required": "条件必填",
+      "required_flag": "conditional",
+      "type": "步骤列表",
+      "range": "1–10 条，每条 ≤200 字符",
+      "rule": "缺陷与数据问题必填，其余类型可留空；1–10 条，每条不超过 200 字符，用「1. 2. 3.」编号；无法稳定复现时写「偶现（约 3/10 次）」并列出已尝试路径",
+      "message": "缺陷与数据问题必须填写复现步骤，按 1. 2. 3. 逐条写",
+      "example": "1. 打开小程序会员中心；2. 进入我的预约；3. 点击取消预约并确认"
+    },
+    {
+      "no": 8,
+      "name": "期望结果",
+      "key": "expected_result",
+      "required": "选填",
+      "required_flag": "optional",
+      "type": "长文本",
+      "range": "≤500 字符",
+      "rule": "不超过 500 字符；缺陷类建议填写，需求建议类写清期望达到的效果；留空不影响提交",
+      "message": "期望结果不超过 500 字",
+      "example": "取消后立即回到列表，状态变为「已取消」。"
+    },
+    {
+      "no": 9,
+      "name": "截图或录屏附件",
+      "key": "attachments",
+      "required": "选填",
+      "required_flag": "optional",
+      "type": "文件列表",
+      "range": "≤5 个，单个 ≤20 MB，png/jpg/jpeg/gif/mp4/mov",
+      "rule": "数量不超过 5 个；单个文件不超过 20 MB（20 × 1024 × 1024 字节）；仅允许 png、jpg、jpeg、gif、mp4、mov；命名「反馈编号_序号.扩展名」；超限由前端拒绝并提示压缩或截取关键帧",
+      "message": "最多 5 个附件，单个不超过 20 MB，仅支持 png/jpg/gif/mp4/mov",
+      "example": "FB-20261201-0001_01.png"
+    },
+    {
+      "no": 10,
+      "name": "发生时间",
+      "key": "occurred_at",
+      "required": "条件必填",
+      "required_flag": "conditional",
+      "type": "日期时间",
+      "range": "YYYY-MM-DD HH:mm",
+      "rule": "缺陷与数据问题必填，留空时系统取提交时间；不得晚于提交时间（允许 10 分钟时钟误差）；早于试运行开始日 2026-11-01 需在描述中说明",
+      "message": "发生时间不能晚于当前时间，格式为 YYYY-MM-DD HH:mm",
+      "example": "2026-12-01 09:42"
+    },
+    {
+      "no": 11,
+      "name": "设备与系统版本",
+      "key": "device_env",
+      "required": "条件必填",
+      "required_flag": "conditional",
+      "type": "字符串",
+      "range": "≤200 字符",
+      "rule": "小程序、工作台、官网相关问题必填；小程序填「机型 / 系统 / 微信版本」，工作台与官网填「机型 / 系统 / 浏览器版本」；仅非界面类问题可填「不涉及」",
+      "message": "请按「机型 / 系统 / 客户端版本」填写，例如 iPhone 14 / iOS 17.6 / 微信 8.0.50",
+      "example": "iPhone 14 / iOS 17.6 / 微信 8.0.50"
+    },
+    {
+      "no": 12,
+      "name": "紧急程度自评",
+      "key": "urgency",
+      "required": "必填",
+      "required_flag": "required",
+      "type": "枚举",
+      "range": "不影响 / 影响效率 / 无法继续工作",
+      "rule": "三选一，默认「影响效率」；仅为提交人自评，最终级别由反馈专员按分级标准确定，两者不一致时以专员定级为准并在登记表记录",
+      "message": "请选择：不影响 / 影响效率 / 无法继续工作",
+      "example": "无法继续工作"
+    },
+    {
+      "no": 13,
+      "name": "是否允许回访",
+      "key": "allow_callback",
+      "required": "必填",
+      "required_flag": "required",
+      "type": "布尔",
+      "range": "是 / 否",
+      "rule": "默认「是」；选「否」时不电话回访，结论通过站内信或工单消息告知，关闭时仍需留痕",
+      "message": "请选择「是」或「否」",
+      "example": "是"
+    }
+  ],
+  "process_columns": [
+    {
+      "name": "反馈状态",
+      "key": "feedback_status",
+      "note": "8 个状态之一，由反馈专员维护"
+    },
+    {
+      "name": "初筛完成时间",
+      "key": "first_review_at",
+      "note": "YYYY-MM-DD HH:mm，距提交不超过 1 个工作日"
+    },
+    {
+      "name": "定级",
+      "key": "severity",
+      "note": "P1 / P2 / P3 / P4"
+    },
+    {
+      "name": "关联单号",
+      "key": "related_no",
+      "note": "问题单号、需求编号或主反馈编号"
+    },
+    {
+      "name": "回访结果",
+      "key": "callback_result",
+      "note": "已确认 / 未联系上 / 不同意回访，附回访时间"
+    }
+  ],
+  "statuses": [
+    {
+      "name": "新提交",
+      "key": "NEW",
+      "entry": "任一渠道提交成功、必填校验通过，系统生成反馈编号并写入登记表并进入初筛队列；未做任何人工处理的初始状态",
+      "next": [
+        "待补充",
+        "已受理",
+        "不予处理"
+      ],
+      "owner": "系统 / 提交人",
+      "time_limit": "进入初筛队列 ≤4 小时"
+    },
+    {
+      "name": "待补充",
+      "key": "NEED_INFO",
+      "entry": "1 个工作日内初筛发现必填信息缺失或描述不足 10 字且专员无法代补，已向提交人发出补充清单（含缺失项与截止时间）",
+      "next": [
+        "已受理",
+        "已关闭",
+        "不予处理"
+      ],
+      "owner": "反馈专员（发起）/ 提交人（补充）",
+      "time_limit": "提交人 3 个工作日内补充"
+    },
+    {
+      "name": "已受理",
+      "key": "ACCEPTED",
+      "entry": "初筛通过（信息完整、重复项已合并到主反馈），按分级标准完成定级并指派模块负责人；登记表初筛完成时间距提交不超过 1 个工作日",
+      "next": [
+        "已转问题单",
+        "已转需求",
+        "已解决待确认",
+        "不予处理"
+      ],
+      "owner": "反馈专员",
+      "time_limit": "初筛 ≤1 个工作日"
+    },
+    {
+      "name": "已转问题单",
+      "key": "ISSUE",
+      "entry": "定级为缺陷或数据问题且需研发处理，已在问题跟踪系统建单并回填问题单号，反馈与问题单双向关联",
+      "next": [
+        "已解决待确认",
+        "已关闭"
+      ],
+      "owner": "模块负责人 / 研发",
+      "time_limit": "P1 2 小时响应，P2 1 个工作日方案"
+    },
+    {
+      "name": "已转需求",
+      "key": "DEMAND",
+      "entry": "类型为需求建议且评估结论为采纳或待排期，已进入需求池并回填需求编号与目标版本（版本可为空）",
+      "next": [
+        "已解决待确认",
+        "已关闭"
+      ],
+      "owner": "产品负责人",
+      "time_limit": "评估 ≤3 个工作日"
+    },
+    {
+      "name": "已解决待确认",
+      "key": "RESOLVED",
+      "entry": "问题单修复并回归通过、需求已上线或咨询已答复；专员在 1 个工作日内回访提交人（不允许回访时发站内信），等待确认",
+      "next": [
+        "已关闭",
+        "已转问题单"
+      ],
+      "owner": "反馈专员 / 提交人",
+      "time_limit": "回访 ≤1 个工作日，确认窗口 3 个工作日"
+    },
+    {
+      "name": "已关闭",
+      "key": "CLOSED",
+      "entry": "提交人确认解决，或回访后 3 个工作日无异议自动关闭；关闭时记录关闭原因、关闭人与关闭时间，附件与对话归档",
+      "next": [
+        "已转问题单"
+      ],
+      "owner": "反馈专员",
+      "time_limit": "确认后 1 个工作日内关闭"
+    },
+    {
+      "name": "不予处理",
+      "key": "REJECTED",
+      "entry": "判定为非平台范围、重复（已合并到主反馈）、无法复现且超期未补充，或需求明确不采纳；必须记录判定理由与判定人，重复项回填主反馈编号",
+      "next": [
+        "已转问题单",
+        "已转需求"
+      ],
+      "owner": "反馈专员 / 模块负责人",
+      "time_limit": "判定后 1 个工作日内答复提交人"
+    }
+  ],
+  "severity": [
+    {
+      "level": "P1",
+      "name": "阻断",
+      "criterion": "无法继续工作，或数据错误影响对外承诺与结算",
+      "response": "2 小时内响应，1 个工作日内给出处理方案",
+      "owner": "模块负责人 + 反馈专员每日通报"
+    },
+    {
+      "level": "P2",
+      "name": "严重",
+      "criterion": "影响效率但存在绕行方案，或数据展示错误不影响结算",
+      "response": "1 个工作日内响应，3 个工作日内给出方案",
+      "owner": "模块负责人"
+    },
+    {
+      "level": "P3",
+      "name": "一般",
+      "criterion": "体验问题，功能可用但操作别扭、文案不清",
+      "response": "3 个工作日内响应，纳入当前或下一版本",
+      "owner": "产品 + 研发按排期"
+    },
+    {
+      "level": "P4",
+      "name": "建议 / 咨询",
+      "criterion": "需求建议、使用咨询、口径确认",
+      "response": "5 个工作日内答复，采纳的进需求池",
+      "owner": "产品负责人 / 反馈专员"
+    }
+  ],
+  "examples": [
+    {
+      "feedback_no": "FB-20261201-0001",
+      "submitter_role": "会员",
+      "module": "小程序",
+      "feedback_type": "缺陷",
+      "location": "小程序 > 会员中心 > 我的预约 > 取消预约",
+      "description": "点击「取消预约」后按钮一直转圈，返回列表预约仍显示「待使用」，再次进入也无法取消。",
+      "reproduce_steps": "1. 打开小程序会员中心；2. 进入我的预约并选择一条待使用预约；3. 点击取消预约并确认",
+      "expected_result": "取消后立即回到列表，状态变为「已取消」。",
+      "attachments": "FB-20261201-0001_01.png",
+      "occurred_at": "2026-12-01 09:42",
+      "device_env": "iPhone 14 / iOS 17.6 / 微信 8.0.50",
+      "urgency": "无法继续工作",
+      "allow_callback": "是"
+    },
+    {
+      "feedback_no": "FB-20261202-0002",
+      "submitter_role": "员工",
+      "module": "知识库与SOP",
+      "feedback_type": "体验问题",
+      "location": "知识库与SOP > SOP 详情 > 附件预览",
+      "description": "SOP 附件预览层没有关闭按钮，只能按浏览器返回，返回后列表滚动位置丢失，需要重新翻找。",
+      "reproduce_steps": "1. 打开知识库与SOP；2. 进入任一 SOP 详情；3. 点击附件预览后尝试关闭",
+      "expected_result": "预览层右上角提供关闭按钮，关闭后保留列表滚动位置。",
+      "attachments": "FB-20261202-0002_01.mp4",
+      "occurred_at": "2026-12-02 14:05",
+      "device_env": "ThinkPad T14 / Windows 11 23H2 / Edge 131",
+      "urgency": "影响效率",
+      "allow_callback": "是"
+    },
+    {
+      "feedback_no": "FB-20261203-0003",
+      "submitter_role": "会员",
+      "module": "资源对接",
+      "feedback_type": "需求建议",
+      "location": "资源对接 > 商机列表 > 筛选条件",
+      "description": "希望商机列表支持按行业与地区组合保存筛选条件，下次进入直接复用，减少重复勾选。",
+      "reproduce_steps": "",
+      "expected_result": "可保存 3 组常用筛选条件，进入页面一键切换。",
+      "attachments": "",
+      "occurred_at": "2026-12-03 10:20",
+      "device_env": "不涉及",
+      "urgency": "不影响",
+      "allow_callback": "是"
+    },
+    {
+      "feedback_no": "FB-20261204-0004",
+      "submitter_role": "员工",
+      "module": "会员CRM",
+      "feedback_type": "数据问题",
+      "location": "会员CRM > 会员企业详情 > 合同状态",
+      "description": "会员企业「示例甲」的合同状态显示「已续约」，但合同列表中最新一份合同已于 2026-11-30 到期，两处口径不一致。",
+      "reproduce_steps": "1. 打开会员CRM；2. 搜索会员企业「示例甲」；3. 对比详情页合同状态与合同列表最新记录",
+      "expected_result": "合同状态以最新合同到期日为准，到期后显示「待续约」。",
+      "attachments": "FB-20261204-0004_01.png",
+      "occurred_at": "2026-12-04 16:10",
+      "device_env": "ThinkPad T14 / Windows 11 23H2 / Edge 131",
+      "urgency": "影响效率",
+      "allow_callback": "是"
+    },
+    {
+      "feedback_no": "FB-20261205-0005",
+      "submitter_role": "员工",
+      "module": "驾驶舱",
+      "feedback_type": "咨询",
+      "location": "驾驶舱 > 会员活跃 > 指标口径",
+      "description": "会员活跃看板的「月活跃会员」统计口径是什么？是否包含仅登录但未产生互动的会员？",
+      "reproduce_steps": "",
+      "expected_result": "给出口径定义与取数范围，并说明与周报数字差异的原因。",
+      "attachments": "",
+      "occurred_at": "2026-12-05 11:00",
+      "device_env": "不涉及",
+      "urgency": "不影响",
+      "allow_callback": "否"
+    }
+  ]
+}

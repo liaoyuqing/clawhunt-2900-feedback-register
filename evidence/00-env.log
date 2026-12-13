@@ -1,0 +1,7 @@
+﻿# 运行环境与依赖版本（本机实测，2026-12-13）
+python: Python 3.11.9
+openpyxl: 3.1.5
+node: v26.13.1
+pip(openpyxl) 已安装: yes
+platform: Microsoft Windows NT 10.0.26300.0
+verify.py 依赖: openpyxl(生成/读取 xlsx), 标准库 csv/json/hashlib

@@ -1,0 +1,130 @@
+﻿# 干净副本复核（从仓库复制到临时目录，排除 .git 与 __pycache__，再跑 scripts/verify.py）
+# 命令: python scripts/verify.py (cwd = <clean-copy>)
+# EXIT=0
+
+仓库根目录: clean2900
+Python: 3.11.9
+
+== 交付物清单 ==
+  [PASS] spec/feedback_spec.json 存在（18035 bytes）
+  [PASS] docs/feedback-form-spec.md 存在（9911 bytes）
+  [PASS] docs/feedback-status.md 存在（8522 bytes）
+  [PASS] docs/flow.mmd 存在（2088 bytes）
+  [PASS] docs/flow.png 存在（377046 bytes）
+  [PASS] templates/feedback-register.xlsx 存在（43382 bytes）
+  [PASS] templates/feedback-register.csv 存在（286 bytes）
+  [PASS] examples/sample-feedback.csv 存在（2400 bytes）
+
+== AC1 13 个字段：必填 / 类型 / 校验规则 ==
+  [PASS] 规格 JSON 含 13 个字段
+  [PASS] 字段名与验收口径一致（顺序同名）
+  [PASS] 字段键与英文键一一对应
+  [PASS] 每个字段都有必填等级且取值合法
+  [PASS] 每个字段都有字段类型
+  [PASS] 每个字段都有实质校验规则（≥20 字）
+  [PASS] 每个字段都有校验失败提示
+  [PASS] 必填分布 7 / 条件必填 3 / 选填 2 / 系统自动 1
+  [PASS] 问题描述为必填且规则含「不少于 10 字」
+  [PASS] 附件规则含「最多 5 个 / 单个 20 MB」
+  [PASS] 反馈编号标注为系统自动生成
+  [PASS] 字段说明 md 含唯一的 13 字段总表
+  [PASS] 字段总表列头含 是否必填 / 字段类型 / 校验规则
+  [PASS] 字段总表 13 行
+  [PASS] 字段总表字段名与验收口径一致
+  [PASS] 每行都标明是否必填
+  [PASS] 每行都有字段类型
+  [PASS] 每行校验规则不少于 20 字
+  [PASS] md 必填等级与规格 JSON 一致
+  [PASS] md 校验规则与规格 JSON 逐字一致
+  [PASS] 字段说明包含三渠道汇入说明
+
+== AC2 8 个状态：进入条件 + 允许流转 ==
+  [PASS] 规格 JSON 含 8 个状态
+  [PASS] 状态名与验收口径一致
+  [PASS] 每个状态都有实质进入条件（≥25 字）
+  [PASS] 每个状态都写明允许流转到的下一状态
+  [PASS] 流转目标全部是 8 个状态之一
+  [PASS] 没有自身流转（状态不得流转到自己）
+  [PASS] 每个状态都写明责任角色与时限
+  [PASS] 8 个状态都能从「新提交」到达
+  [PASS] 「已受理」可转问题单与需求池
+  [PASS] 「已解决待确认」可关闭
+  [PASS] 「已关闭」支持复发复开为「已转问题单」
+  [PASS] 「新提交」可转待补充 / 已受理 / 不予处理
+  [PASS] 「新提交」进入条件描述进入初筛队列
+  [PASS] 「已受理」进入条件含初筛 ≤1 个工作日
+  [PASS] 状态说明 md 含唯一的状态总表
+  [PASS] 状态总表列头含 进入条件 / 允许流转 / 责任角色 / 时限
+  [PASS] 状态总表 8 行
+  [PASS] 状态总表状态名与验收口径一致
+  [PASS] 每行进入条件不少于 25 字
+  [PASS] md 允许流转与规格 JSON 一致
+  [PASS] 状态说明 md 含流转矩阵
+  [PASS] 流转矩阵列覆盖除「新提交」外的 7 个状态
+  [PASS] 流转矩阵 8 行
+  [PASS] 流转矩阵与规格 JSON 完全一致
+  [PASS] 模板含 4 个 sheet
+  [PASS] xlsx「状态说明」8 个状态齐全
+  [PASS] xlsx 允许流转与规格 JSON 一致
+  [PASS] xlsx 每行进入条件不少于 25 字
+
+== AC3 流程图：初筛时限 + 负责角色 ==
+  [PASS] 流程图源文件标明初筛「1 个工作日」时限
+  [PASS] 流程图源文件标明初筛负责角色「反馈专员」
+  [PASS] 流程图覆盖全部 8 个状态节点
+  [PASS] 流程图含完整流转边（≥18 条）
+  [PASS] 流程图含三渠道汇入
+  [PASS] flow.png 是合法 PNG
+  [PASS] flow.png 分辨率足够阅读
+  [PASS] flow.png 非空白图（体积大于 100 KB）
+  [info] flow.png 尺寸 1944x3568，377046 bytes
+  [PASS] 状态说明 md 同样写明初筛时限与角色
+
+== AC4 5 条虚构示例：覆盖类型 + 无个人信息 ==
+  [PASS] 示例 CSV 表头为 13 个字段
+  [PASS] 示例恰好 5 条
+  [PASS] 每条示例 13 个字段齐全
+  [PASS] 示例覆盖至少 4 种反馈类型
+  [PASS] 示例逐字段满足 13 字段校验规则
+  [PASS] 示例反馈编号互不重复
+  [PASS] 示例不含手机号 / 邮箱 / 证件号
+  [PASS] 示例说明页声明数据全部虚构
+  [PASS] 示例说明页逐条登记 5 个反馈编号
+  [PASS] 规格 JSON 示例与 CSV 编号一致
+  [PASS] 规格 JSON 含 5 条示例
+
+== 模板：表头、必填标记与下拉校验 ==
+  [PASS] 登记表前 13 列即 13 个反馈字段
+  [PASS] 登记表另有 5 个流程列且命名一致
+  [PASS] 登记表配置 ≥9 组数据校验（枚举下拉 + 规则）
+  [PASS] 「提交人角色」下拉包含全部取值
+  [PASS] 「所属模块」下拉包含全部取值
+  [PASS] 「反馈类型」下拉包含全部取值
+  [PASS] 「紧急程度自评」下拉包含全部取值
+  [PASS] 「是否允许回访」下拉包含全部取值
+  [PASS] 「反馈状态」流程列挂 8 状态下拉
+  [PASS] 状态下拉包含 8 个状态
+  [PASS] xlsx「字段说明」13 个字段齐全
+  [PASS] xlsx 每行标明是否必填
+  [PASS] xlsx 每行校验规则 ≥20 字
+  [PASS] xlsx「示例」sheet 与示例 CSV 5 条一致
+  [PASS] 模板 CSV 为 18 列空表头（可导入）
+
+== 卫生：密钥 / 本机地址 / 个人信息 / 未完成标记 ==
+  [PASS] 扫描 18 个文本文件
+  [PASS] 仓库无密钥 / 本机绝对路径 / 个人信息 / 未完成标记
+
+== 汇总 ==
+  断言 94 项：通过 94，失败 0
+
+结果：PASS（AC1–AC4 全覆盖，卫生项 0 命中）
+产物指纹：
+  docs/feedback-form-spec.md             sha256=e761055652c7ead1489797583159c7cff53981077dfe00aeb2aff4663a2d347f  9911 bytes
+  docs/feedback-status.md                sha256=7b93b874f2a5120be970d7a6593a9378f6af01cf8e4eb219352054cdad9c2fbb  8522 bytes
+  docs/flow.mmd                          sha256=9788ee8d0863d263cf029883e687f08433f5ee200ea15535242361f9ce0b3200  2088 bytes
+  docs/flow.png                          sha256=28f1ebd8dfe96415e4de94ea007a01feafdf5a84a25ce69731a8d28e32ec0268  377046 bytes
+  templates/feedback-register.xlsx       sha256=21bc44fa6f10eefa7897592e14ca2a0c1ae4c3b1ff90cfed0f1ee45c359d310f  43382 bytes
+  templates/feedback-register.csv        sha256=af35671ba448639fc48315b25a9bd4d3d7653166c5e57e572ad1f68b23ce7eea  286 bytes
+  examples/sample-feedback.csv           sha256=749d09988855d92ffbdbadec8db38d505098af9d07ff96fe42d3c5e6bc1e7881  2400 bytes
+  spec/feedback_spec.json                sha256=04954d0e050b23ada99741eb3697576505f64ece7553882a4e6b8d7de4b57aed  18035 bytes
+

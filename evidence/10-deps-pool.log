@@ -1,0 +1,6 @@
+﻿# 命令: node deps-pool.mjs link <工程目录> --apply
+# 时间: 2026-12-13 10:34:42
+# 退出码: 0
+# 说明: 本单无 package.json / requirements.txt，依赖走共享池；openpyxl 已在共享 Python 环境中
+
+未发现 package.json / requirements.txt，未做任何事

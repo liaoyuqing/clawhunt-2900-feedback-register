@@ -1,0 +1,57 @@
+%% 试运行反馈回收流程图 v1.1
+%% 渲染：mmdc -i docs/flow.mmd -o docs/flow.png -w 1600 -b white
+flowchart TD
+  classDef channel fill:#EAF2FB,stroke:#6F93BF,stroke-width:1px,color:#1F3A5F
+  classDef state fill:#FFF7E6,stroke:#C99A3F,stroke-width:1px,color:#5C3B00
+  classDef review fill:#F3E8FF,stroke:#8E6FBB,stroke-width:1px,color:#3D2A5C
+  classDef closed fill:#E8F5E9,stroke:#5F9E64,stroke-width:1px,color:#1B4A20
+  classDef reject fill:#FDECEA,stroke:#BE6F67,stroke-width:1px,color:#5C1F1A
+
+  subgraph COLLECT["收集渠道：三渠道汇入同一张反馈登记表"]
+    direction LR
+    C1["小程序「意见反馈」入口 · 会员端"]
+    C2["工作台右下角反馈按钮 · 员工端"]
+    C3["试运行群内代录 · 反馈专员"]
+  end
+
+  N["新提交<br/>系统生成反馈编号"]
+  S{"初筛 · 反馈专员<br/>≤1 个工作日完成<br/>合并重复 / 补全信息"}
+  W["待补充<br/>补充清单已发，限 3 个工作日"]
+  A["已受理<br/>信息完整，重复项已合并"]
+  G{"定级 · 反馈专员<br/>按分级标准 P1–P4"}
+  I["已转问题单<br/>回填问题单号，双向关联"]
+  D["已转需求<br/>回填需求编号与目标版本"]
+  V["已解决待确认<br/>1 个工作日内回访提交人"]
+  X["已关闭<br/>记录原因 / 关闭人 / 时间"]
+  R["不予处理<br/>记录判定理由与判定人"]
+
+  C1 --> N
+  C2 --> N
+  C3 --> N
+  N --> S
+  S -->|信息缺失| W
+  S -->|重复 / 超范围| R
+  S -->|信息完整| A
+  W -->|3 个工作日内回填| A
+  W -->|超期未补充| X
+  W -->|明确无法补充| R
+  A --> G
+  G -->|缺陷 / 数据问题| I
+  G -->|需求建议采纳| D
+  G -->|咨询直接答复| V
+  G -->|明确不采纳| R
+  I -->|修复并回归| V
+  D -->|已上线| V
+  I -->|结论非缺陷| X
+  D -->|不排期并答复| X
+  V -->|确认 / 3 个工作日无异议| X
+  V -->|确认未解决| I
+  X -->|7 个工作日内复发| I
+  R -->|申诉复核成立| I
+  R -->|需求复议采纳| D
+
+  class C1,C2,C3 channel
+  class N,A,I,D,V,W state
+  class S,G review
+  class R reject
+  class X closed

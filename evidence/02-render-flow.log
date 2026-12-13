@@ -1,0 +1,9 @@
+﻿# 命令: python scripts/build_flow.py
+# 时间: 2026-12-13 10:33:05
+# 退出码: 0
+# 说明: 由 docs/flow.mmd 渲染 docs/flow.png
+
+[info] 使用本机浏览器渲染：msedge.exe
+[cmd] mmdc -i docs/flow.mmd -o docs/flow.png -w 1600 -b white -s 2
+Generating single mermaid chart
+[OK] docs/flow.png  377046 bytes  1944x3568  (PUPPETEER_EXECUTABLE_PATH 注入=True)
